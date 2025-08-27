@@ -1,0 +1,410 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6c167672-a8de-4ff0-bee3-e1743047a411",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook2",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        272
+      ],
+      "webhookId": "6c167672-a8de-4ff0-bee3-e1743047a411",
+      "id": "14190064-4c77-4e79-9c8e-66cc67a896d1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.movidesk.com/public/v1/tickets",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "c57a6e8c-646d-4ef5-84eb-875d42f85cc4"
+            },
+            {
+              "name": "$select",
+              "value": "id"
+            },
+            {
+              "name": "$filter",
+              "value": "=customFieldValues/any(c:c/customFieldId eq 219318 and c/value eq '{{ $json.body.ticket.id.padStart(7, \"0\") }}')"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Busca Ticket no Movidesk",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -688,
+        272
+      ],
+      "id": "8794a485-e2d5-414d-bc29-29b07bac4ce4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.movidesk.com/public/v1/tickets?token=c57a6e8c-646d-4ef5-84eb-875d42f85cc4",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"id\": {{ $json.id }},\n  \"type\": 2,\n  \"clients\": [\n    {\n      \"id\": \"000317\"\n    }\n  ],\n  \"createdBy\": {\n    \"id\": \"000317\",\n    \"personType\": 1\n  },\n  \"actions\": [\n    {\n      \"type\": 2,\n      \"description\": \"<b>Atualização do GLPI:</b><br><br>{{ $('Webhook2').item.json.body.followup?.content || '' }}{{ $('Webhook2').item.json.body.followup?.content && $('Webhook2').item.json.body.ticket?.status ? '<br><br>' : '' }}{{ $('Webhook2').item.json.body.ticket?.status ? 'Status alterado para: ' + $('Webhook2').item.json.body.ticket.status : '' }}<br><br><b>Responsável:</b> {{ $('Webhook2').item.json.body.ticket.assigned_to || 'Não atribuído' }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "name": "HTTP Request3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -256,
+        224
+      ],
+      "id": "d0f28c80-a035-45c0-9e1f-6c5c422d41d2"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"mensagem\": \"Update do GLPI processado com sucesso\"\n}",
+        "options": {}
+      },
+      "name": "Respond to Webhook2",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -96,
+        352
+      ],
+      "id": "c27f1dd3-11ad-46f8-8184-db7696347871"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f9205e51-9af4-4c34-9524-acece8fa29e0",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0eea9e7e-5670-42f1-8f82-8bfdb373904d",
+      "name": "Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        464
+      ],
+      "webhookId": "c52cce90-86b9-4c0e-be2f-8395b4d588ff"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Processar os dados recebidos do GLPI e formatar para o Movidesk\nconst inputData = $input.all();\n\n// Verificar se os dados estão no formato esperado\nif (!inputData || !inputData[0] || !inputData[0].json || !inputData[0].json.body || !inputData[0].json.body.ticket) {\n  throw new Error(\"Dados do ticket não encontrados no payload\");\n}\n\nconst ticketData = inputData[0].json.body.ticket;\n//const ticketData = $input.item.json.ticket;\nconst authorData = inputData[0].json.body.author || {};\n//const authorData = $input.item.json.author || {};\nconst locationData = inputData[0].json.body.location || {};\n//const locationData = $input.item.json.location || {};\nconst assignedTechnician = inputData[0].json.body.assigned_technician || {};\n\nconsole.log(\"Dados do ticket recebidos:\", {\n  ticketId: ticketData.id,\n  title: ticketData.title,\n  status: ticketData.status,\n  assignedTechnician: assignedTechnician\n});\n\n// Verificar se é a primeira integração do ticket\nfunction isFirstIntegration(ticketId) {\n  let integratedTickets = [];\n  try {\n    const contextData = $workflow.context.integratedTickets;\n    if (contextData) {\n      integratedTickets = JSON.parse(contextData);\n    }\n  } catch (error) {\n    console.log(\"Erro ao obter contexto:\", error.message);\n    return true;\n  }\n\n  const isFirst = !integratedTickets.includes(ticketId);\n  if (isFirst) {\n    integratedTickets.push(ticketId);\n    try {\n      $workflow.context.integratedTickets = JSON.stringify(integratedTickets);\n    } catch (error) {\n      console.log(\"Erro ao salvar contexto:\", error.message);\n    }\n  }\n\n  console.log(`Ticket ${ticketId} é primeira integração? ${isFirst}`);\n  return isFirst;\n}\n\nconst isFirst = isFirstIntegration(ticketData.id);\n\n// Tipo de ticket\nlet ticketType = 2;\nif (ticketData.type && ticketData.type.toLowerCase() === \"incidente\") {\n  ticketType = 2;\n}\n\n// Urgência\nlet urgency = \"Média\";\nif (ticketData.urgency) {\n  switch (ticketData.urgency) {\n    case \"Muito Baixa\":\n    case \"Baixa\":\n      urgency = \"Baixa\";\n      break;\n    case \"Média\":\n      urgency = \"Média\";\n      break;\n    case \"Alta\":\n    case \"Muito Alta\":\n      urgency = \"Alta\";\n      break;\n    case \"Urgente\":\n      urgency = \"Urgente\";\n      break;\n    default:\n      urgency = \"Média\";\n  }\n}\n\n// Status\nlet status = \"Novo\";\nif (isFirst) {\n  status = \"Novo\";\n} else if (ticketData.status) {\n  switch (ticketData.status) {\n    case \"Novo\":\n      status = \"Novo\";\n      break;\n    case \"atendimento (atribuído)\":\n    case \"atendimento (planejado)\":\n      status = \"Em atendimento\";\n      break;\n    case \"Pendente\":\n      status = \"Aguardando Resolução\";\n      break;\n    case \"Solucionado\":\n      status = \"Retorno do cliente\";\n      break;\n    case \"Fechado\":\n      status = \"Resolvido\";\n      break;\n    default:\n      status = \"Novo\";\n  }\n}\n\nlet ownerTeam = \"SCC BackOffice\";\nlet serviceFirstLevelId = \"1163587\";\nif (locationData.name && locationData.name.toLowerCase() === \"rh\") {\n  ownerTeam = \"SCC RH\";\n  serviceFirstLevelId = \"1158369\";\n}\n\nlet description = ticketData.description || \"\";\nlet cc = \"tatyane.abreu@praticabr.com\";\n\n// Mapeamento de módulos para serviceFirstLevelId\nconst moduloToServiceFirstLevelIdMap = {\n  \"Compras\": \"1163603\",\n  \"Contabilidade\": \"1164995\",\n  \"Estoque e Custos\": \"1163607\",\n  \"Exportação\": \"1164994\",\n  \"Faturamento\": \"1163608\",\n  \"Financeiro\": \"1163609\",\n  \"Importação\": \"1164989\",\n  \"PCP\": \"1164986\"\n};\n\n// Extrair módulo da descrição HTML\nlet moduloMatch = description.match(/<div><b>4\\)\\s*Módulo\\s*:\\s*<\\/b>(.*?)<\\/div>/);\nlet modulo = moduloMatch ? moduloMatch[1].trim() : null;\n\n// Construção do payload para Movidesk\nconst movideskPayload = {\n  subject: ticketData.title || \"Ticket importado do GLPI\",\n  type: ticketType,\n  status: status,\n  urgency: urgency,\n  origin: 9,\n  ownerTeam: ownerTeam,\n  serviceFirstLevelId: serviceFirstLevelId,\n  createdBy: {\n    id: \"000317\",\n    personType: 1\n  },\n  clients: [\n    {\n      id: \"000317\"\n    }\n  ],\n  cc: cc,\n  actions: [\n    {\n      description: description,\n      type: 2,\n      createdBy: {\n        id: \"000317\",\n        personType: 1\n      }\n    }\n  ],\n  // Preenchimento do campo adicional \"GLPI Ticket\"\n  customFieldValues: [\n    {\n      customFieldId: 219318,         // Campo \"GLPI Ticket\"\n      customFieldRuleId: 114774,     // Regra de exibição\n      line: 1,\n    //  value: String(ticketData.id)\n      value: String(ticketData.id).padStart(7, '0')// ID do ticket do GLPI\n    }\n  ]\n};\n\n// Se módulo for reconhecido, sobrescreve o serviceFirstLevelId\nif (modulo && moduloToServiceFirstLevelIdMap[modulo]) {\n  movideskPayload.serviceFirstLevelId = moduloToServiceFirstLevelIdMap[modulo];\n  console.log(`Módulo '${modulo}' identificado. Adicionando serviceFirstLevelId: ${movideskPayload.serviceFirstLevelId}`);\n} else {\n  console.log(`Módulo '${modulo}' não encontrado no mapeamento.`);\n}\n\n// Se houver localização, preenche o campo serviceLocation\nif (locationData.name) {\n  movideskPayload.serviceLocation = locationData.name;\n}\n\n// Retorno do payload formatado para envio\nreturn {\n  json: movideskPayload\n};\n"
+      },
+      "id": "387869cd-5a75-48fa-9dc1-8ed92e9deaa6",
+      "name": "Code1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.movidesk.com/public/v1/tickets?token=c57a6e8c-646d-4ef5-84eb-875d42f85cc4",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "32ff5a28-5871-471b-9032-44a56938eb11",
+      "name": "HTTP Request1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -576,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"mensagem\": \"Webhook do GLPI processado com sucesso\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "4c8841d6-1cc7-4337-b8f5-7bb0386f399e",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c509749e-288f-448e-95aa-fb2563eae6a8",
+        "options": {}
+      },
+      "id": "678e1652-2750-489e-9f18-16de15c19c8d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        656
+      ],
+      "webhookId": "3033d88f-83cb-4c28-9719-98480ae33bbb"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe os dados do gatilho (webhook) do Movidesk\nconst movideskData = $input.all();\nconst eventBody = movideskData[0].json.body;\n\n// Variáveis para armazenar os dados do ticket e da ação específica\nlet ticketBody;\nlet currentAction;\n\n// O payload do webhook para uma nova ação geralmente contém a própria ação\n// e o objeto do ticket aninhado. Vamos verificar essa estrutura primeiro.\n// A propriedade 'ticket' dentro do corpo do evento é um forte indicador.\nif (eventBody.ticket && eventBody.id && typeof eventBody.description !== 'undefined') {\n  console.log(\"Payload identificado como um objeto de AÇÃO contendo o TICKET.\");\n  currentAction = eventBody;\n  ticketBody = eventBody.ticket;\n} else {\n  // Se a estrutura acima não for encontrada, usamos o método antigo como um fallback,\n  // mas com uma mensagem de aviso, pois ele é a causa do problema original.\n  console.log(\"Payload identificado como um objeto de TICKET. Usando lógica de fallback para encontrar a última ação.\");\n  ticketBody = eventBody;\n  if (ticketBody.actions && ticketBody.actions.length > 0) {\n      // API do Movidesk usa 'actions' no plural em minúsculas\n      currentAction = ticketBody.actions[ticketBody.actions.length - 1];\n  } else if (ticketBody.Actions && ticketBody.Actions.length > 0) {\n      // Fallback para 'Actions' com 'A' maiúsculo se o primeiro falhar\n      currentAction = ticketBody.Actions[ticketBody.Actions.length - 1];\n  }\n}\n\n// Validação para garantir que encontramos os dados necessários\nif (!ticketBody) {\n  throw new Error(\"Não foi possível identificar os dados do TICKET no payload do Movidesk.\");\n}\nif (!currentAction) {\n  throw new Error(\"Não foi possível identificar a AÇÃO a ser sincronizada no payload do Movidesk.\");\n}\n\n// Extrai o ID do ticket do GLPI a partir do campo customizado no Movidesk\nconst customFields = ticketBody.customFieldValues || ticketBody.CustomFieldValues;\nconst glpiTicketIdField = customFields.find(\n  (field) => field.customFieldId === 219318 || field.CustomFieldId === 219318\n);\n\nif (!glpiTicketIdField || !(glpiTicketIdField.value || glpiTicketIdField.Value)) {\n  throw new Error(\"ID do ticket GLPI não encontrado no campo customizado do Movidesk.\");\n}\n\nconst glpiTicketId = parseInt(glpiTicketIdField.value || glpiTicketIdField.Value, 10);\n\n// Extrai o conteúdo da resposta, removendo tags HTML\nconst responseContent = (currentAction.description || currentAction.Description).replace(/<[^>]*>?/gm, '');\n\n// Monta o payload para enviar à API do GLPI\nconst glpiPayload = {\n  input: [\n    {\n      itemtype: \"Ticket\",\n      items_id: glpiTicketId,\n      content: responseContent,\n      is_private: 0 // 0 para anotação pública, 1 para privada\n    }\n  ]\n};\n\n// Retorna o payload formatado para o próximo nó (HTTP Request)\nreturn [{ json: glpiPayload }];"
+      },
+      "id": "cf37c3bd-753b-4fd4-9fc4-8960787eb8bd",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://glpi.praticabr.com:20503/apirest.php/initSession",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "App-Token",
+              "value": "j6adJ3Um90qheZfUa0we1p9IJvgTTKRcaCkEPE4v"
+            },
+            {
+              "name": "Authorization",
+              "value": "user_token r7groVZM7k6pG9G08md9vU0uVcfF9QmVVBtGs4hd"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "82d805c3-fa64-4210-899f-6d36525f4447",
+      "name": "HTTP Request2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -560,
+        656
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "gP37RFl0mkn1SmCE",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://glpi.praticabr.com:20503/apirest.php/ITILFollowup",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Session-Token",
+              "value": "={{ $('HTTP Request2').item.json.session_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Code').item.json }}",
+        "options": {}
+      },
+      "id": "b02e244a-7b2d-4082-bf7e-8c81bd831a10",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -352,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f4965cc6-e8dc-4b18-9a02-f35e6c4e3b4d",
+              "leftValue": "={{ !!$('Busca Ticket no Movidesk').item.json[0] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        240
+      ],
+      "id": "e95b5b68-6d49-43fd-89f8-b299d1208782",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Busca Ticket no Movidesk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Ticket no Movidesk": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "80b3dc3a-271a-42be-ac61-a811ab18ca4c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "879869ea5c02e21adcbbd75b045cca7e7ca62c41234fcd822a538a9913cba8ce"
+  },
+  "id": "VrvIV03MCOmAvYbI",
+  "tags": []
+}

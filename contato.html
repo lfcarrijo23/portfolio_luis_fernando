@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contato - Luís Fernando Carrijo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Menu de navegação principal -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>LF Carrijo</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">Início</a>
+                </li>
+                <li class="nav-item">
+                    <a href="sobre.html" class="nav-link">Sobre Mim</a>
+                </li>
+                <li class="nav-item">
+                    <a href="formacao.html" class="nav-link">Formação</a>
+                </li>
+                <li class="nav-item">
+                    <a href="portfolio.html" class="nav-link">Portfólio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="contato.html" class="nav-link active">Contato</a>
+                </li>
+            </ul>
+            <!-- Menu hambúrguer para dispositivos móveis -->
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo principal -->
+    <main class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <h1>Entre em Contato</h1>
+                <p class="page-subtitle">Vamos conversar sobre oportunidades e projetos</p>
+            </div>
+        </section>
+
+        <section class="contact-content">
+            <div class="container">
+                <div class="contact-grid">
+                    <!-- Formulário de Contato -->
+                    <div class="contact-form-section">
+                        <h2>Envie uma Mensagem</h2>
+                        <p class="form-description">
+                            Preencha o formulário abaixo e entrarei em contato o mais breve possível. 
+                            Estou sempre aberto a novas oportunidades e colaborações.
+                        </p>
+
+                        <form class="contact-form" id="contactForm">
+                            <div class="form-group">
+                                <label for="nome" class="form-label">Nome Completo *</label>
+                                <input 
+                                    type="text" 
+                                    id="nome" 
+                                    name="nome" 
+                                    class="form-input" 
+                                    placeholder="Digite seu nome completo"
+                                    required
+                                >
+                                <span class="form-error" id="nomeError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email" class="form-label">E-mail *</label>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email" 
+                                    class="form-input" 
+                                    placeholder="seu.email@exemplo.com"
+                                    required
+                                >
+                                <span class="form-error" id="emailError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefone" class="form-label">Telefone</label>
+                                <input 
+                                    type="tel" 
+                                    id="telefone" 
+                                    name="telefone" 
+                                    class="form-input" 
+                                    placeholder="(00) 00000-0000"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assunto" class="form-label">Assunto *</label>
+                                <select id="assunto" name="assunto" class="form-select" required>
+                                    <option value="">Selecione um assunto</option>
+                                    <option value="oportunidade">Oportunidade de Trabalho</option>
+                                    <option value="projeto">Proposta de Projeto</option>
+                                    <option value="colaboracao">Colaboração</option>
+                                    <option value="consultoria">Consultoria</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                                <span class="form-error" id="assuntoError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mensagem" class="form-label">Mensagem *</label>
+                                <textarea 
+                                    id="mensagem" 
+                                    name="mensagem" 
+                                    class="form-textarea" 
+                                    rows="6" 
+                                    placeholder="Descreva sua mensagem, proposta ou dúvida..."
+                                    required
+                                ></textarea>
+                                <span class="form-error" id="mensagemError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="privacidade" name="privacidade" required>
+                                    <span class="checkmark"></span>
+                                    Concordo com o tratamento dos meus dados pessoais conforme descrito na política de privacidade *
+                                </label>
+                                <span class="form-error" id="privacidadeError"></span>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-large">
+                                    <span class="btn-icon">📧</span>
+                                    Enviar Mensagem
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <span class="btn-icon">🔄</span>
+                                    Limpar Formulário
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Mensagem de sucesso/erro -->
+                        <div class="form-message" id="formMessage" style="display: none;">
+                            <div class="message-content">
+                                <span class="message-icon">✅</span>
+                                <p class="message-text">Mensagem enviada com sucesso! Entrarei em contato em breve.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informações de Contato -->
+                    <div class="contact-info-section">
+                        <h2>Informações de Contato</h2>
+                        
+                        <div class="contact-info-cards">
+                            <div class="info-card">
+                                <div class="info-icon">📧</div>
+                                <div class="info-content">
+                                    <h4>E-mail Profissional</h4>
+                                    <p>luisfernandocarrijo23@gmail.com</p>
+                                    <small>Resposta em até 24 horas</small>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">💼</div>
+                                <div class="info-content">
+                                    <h4>Empresa Atual</h4>
+                                    <p>Totvs</p>
+                                    <small>Desenvolvedor</small>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">📍</div>
+                                <div class="info-content">
+                                    <h4>Localização</h4>
+                                    <p>Pouso Alegre, MG</p>
+                                    <small>Brasil</small>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">📱</div>
+                                <div class="info-content">
+                                    <h4>Redes Sociais</h4>
+                                    <a href="https://www.instagram.com/lfcarrijo23" target="_blank" class="social-link-card">
+                                        @lfcarrijo23
+                                    </a>
+                                    <small>Instagram</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Currículo para Download -->
+                        <div class="resume-section">
+                            <h3>Currículo</h3>
+                            <p>Baixe meu currículo completo em formato PDF:</p>
+                            <a href="assets/docs/CurrículoLFCarrijo.pdf" download class="btn btn-outline btn-large">
+                                <span class="btn-icon">📄</span>
+                                Download do Currículo
+                            </a>
+                        </div>
+
+                        <!-- Disponibilidade -->
+                        <div class="availability-section">
+                            <h3>Disponibilidade</h3>
+                            <div class="availability-info">
+                                <div class="availability-item">
+                                    <span class="availability-icon">💼</span>
+                                    <div>
+                                        <h4>Projetos Freelance</h4>
+                                        <p class="status available">Disponível</p>
+                                    </div>
+                                </div>
+                                <div class="availability-item">
+                                    <span class="availability-icon">🤝</span>
+                                    <div>
+                                        <h4>Colaborações</h4>
+                                        <p class="status available">Aberto a propostas</p>
+                                    </div>
+                                </div>
+                                <div class="availability-item">
+                                    <span class="availability-icon">🎯</span>
+                                    <div>
+                                        <h4>Oportunidades CLT</h4>
+                                        <p class="status limited">Avaliando propostas</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Áreas de Interesse -->
+                        <div class="interests-section">
+                            <h3>Áreas de Interesse</h3>
+                            <div class="interests-tags">
+                                <span class="interest-tag">Desenvolvimento Web</span>
+                                <span class="interest-tag">APIs REST</span>
+                                <span class="interest-tag">Integração de Sistemas</span>
+                                <span class="interest-tag">PHP</span>
+                                <span class="interest-tag">JavaScript</span>
+                                <span class="interest-tag">MySQL</span>
+                                <span class="interest-tag">Análise de Sistemas</span>
+                                <span class="interest-tag">Automação</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de FAQ -->
+                <div class="faq-section">
+                    <h2>Perguntas Frequentes</h2>
+                    <div class="faq-grid">
+                        <div class="faq-item">
+                            <h4>Qual é o seu tempo de resposta?</h4>
+                            <p>Geralmente respondo e-mails em até 24 horas durante dias úteis. Para projetos urgentes, entre em contato via telefone.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Você trabalha com projetos remotos?</h4>
+                            <p>Sim, tenho experiência com trabalho remoto e estou aberto a projetos tanto presenciais quanto remotos.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Quais tipos de projeto você aceita?</h4>
+                            <p>Aceito projetos de desenvolvimento web, integração de sistemas, APIs, e consultoria em tecnologia.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Você fornece suporte pós-projeto?</h4>
+                            <p>Sim, ofereço suporte e manutenção para todos os projetos desenvolvidos, com diferentes planos disponíveis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Luís Fernando Carrijo. Todos os direitos reservados.</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/lfcarrijo23" target="_blank" class="social-link">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
